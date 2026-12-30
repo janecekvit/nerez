@@ -54,7 +54,7 @@ optional<finding> parse_error(view<string> text)
 {
 	auto parts = text.split_once(": error ")?;
 	auto place = parse_place(parts.before)?;
-	return finding{ place.file.copy(), place.line, parts.after.copy() };
+	return finding{ move place.file, place.line, parts.after.copy() };
 }
 
 int main(arguments args) fails
@@ -79,6 +79,15 @@ test "a line without an error is no finding"
 }
 ```
 
+### Programs
+
+- Source files end with `.nz`, in UTF-8, with LF or CRLF. A command takes a file or a directory, the
+  current directory by default. All `.nz` files under a directory are one program with one namespace,
+  without imports. Directories starting with `.` are skipped, links to directories are not followed,
+  and files are taken in the order of their path.
+- There is no overloading, no default arguments, no shadowing and no `?:`. Assignment, compound
+  assignment, `++` and `--` are statements, not expressions.
+
 ### Types
 
 - `bool`, `int` (always 64 bits, signed), `byte`, `float` (64 bits), `string` (always valid UTF-8).
@@ -86,10 +95,16 @@ test "a line without an error is no finding"
 - `optional<T>`, `vector<T>`, `map<K, V>` and `view<T>` are built in.
 - A type can contain itself only through a `vector` or a `map`.
 - Sizes and indexes are `int`. There is no mix of signed and unsigned numbers.
+- `int(x)`, `byte(x)` and `float(x)` convert explicitly. They stop when the value does not fit or is
+  NaN; `int` of a `float` cuts towards zero. The only implicit conversion is `byte` to `int`, and
+  arithmetic on `byte` gives `int`. A literal that fits may initialize a `byte`.
+- `float` follows IEEE 754 and never stops. It has no `%`.
 
 ### Safe by default
 
-- A variable is immutable unless it is `mut`, and it always has a value.
+- A variable is immutable unless it is `mut`, and it always has a value: it is declared with an
+  initializer, and only a container may start empty without one. `auto` works for local variables
+  only.
 - Integer overflow, division by zero and an index out of bounds stop the program with a message and
   the place in the source. They never continue with a wrong value.
 - Running out of stack or memory also stops the program; it never overwrites other data.
