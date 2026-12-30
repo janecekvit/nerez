@@ -2,7 +2,7 @@
 
 use crate::interpreter::{DEFAULT_STEP_LIMIT, run};
 use crate::json::Json;
-use crate::report::{TestReport, diagnostics_as_json, tests_as_json, tests_as_text};
+use crate::report::{TestReport, counted, diagnostics_as_json, tests_as_json, tests_as_text};
 use crate::source::SourceSet;
 use crate::{CompileError, compile, diagnostics};
 use std::ffi::OsString;
@@ -220,9 +220,4 @@ fn failure_as_json(command: Option<Command>, message: &str) -> Answer {
         standard_error: String::new(),
         exit_code: CANNOT_RUN,
     }
-}
-
-fn counted(count: usize, noun: &str) -> String {
-    let plural = if count == 1 { "" } else { "s" };
-    format!("{count} {noun}{plural}")
 }

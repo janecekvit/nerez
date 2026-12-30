@@ -80,17 +80,23 @@ pub fn tests_as_text(program: &Program, sources: &SourceSet, reports: &[TestRepo
             .filter(|report| outcome(report.stop.as_ref()) == expected)
             .count()
     };
-    let noun = if reports.len() == 1 { "test" } else { "tests" };
+
     writeln!(
         text,
-        "{} {noun}: {} passed, {} failed, {} stopped",
-        reports.len(),
+        "{}: {} passed, {} failed, {} stopped",
+        counted(reports.len(), "test"),
         count("passed"),
         count("failed"),
         count("stopped")
     )
     .unwrap();
     text
+}
+
+/// The count with its noun, such as `1 error` or `2 errors`.
+pub fn counted(count: usize, noun: &str) -> String {
+    let plural = if count == 1 { "" } else { "s" };
+    format!("{count} {noun}{plural}")
 }
 
 pub fn tests_as_json(program: &Program, sources: &SourceSet, reports: &[TestReport]) -> Vec<Json> {

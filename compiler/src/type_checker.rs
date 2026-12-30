@@ -10,6 +10,9 @@ use crate::typed_tree::{Body, Function, Program, Test, Variable, VariableIndex};
 use crate::values::ValueType;
 use std::collections::{HashMap, HashSet};
 
+/// How many further uses of an unknown name a diagnostic lists.
+const SHOWN_FURTHER_USES: usize = 10;
+
 /// Gives a program only when nothing has been reported, by the parser or here.
 pub fn check(
     sources: &SourceSet,
@@ -160,10 +163,14 @@ impl<'program> TypeChecker<'program> {
         let first = diagnostic.range.min(range);
         let further = diagnostic.range.max(range);
         diagnostic.range = first;
-        diagnostic.related.push(Related {
-            message: "also used here".to_string(),
-            range: further,
-        });
+        if diagnostic.related.len() < SHOWN_FURTHER_USES {
+            diagnostic.related.push(Related {
+                message: "also used here".to_string(),
+                range: further,
+            });
+        } else if let Some(last) = diagnostic.related.last_mut() {
+            last.message = "also used here and further below".to_string();
+        }
     }
 
     fn check_function(&mut self, index: usize, function: &syntax_tree::Function) -> Function {

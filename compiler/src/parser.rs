@@ -469,7 +469,7 @@ fn is_reserved_type(word: &str) -> bool {
 }
 
 /// The type that replaces a type of C++.
-fn cpp_type(word: &str) -> Option<ValueType> {
+pub(crate) fn cpp_type(word: &str) -> Option<ValueType> {
     match word {
         "double" => Some(ValueType::Float),
         "char" | "uint8_t" => Some(ValueType::Byte),

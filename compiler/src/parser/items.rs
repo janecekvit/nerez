@@ -247,6 +247,8 @@ impl Parser<'_> {
         if self.next == start {
             self.advance();
         }
+        let first_word = self.token_text(start);
+        let is_template = first_word == "template";
         let mut end_of_header = None;
         loop {
             match self.kind() {
@@ -261,7 +263,7 @@ impl Parser<'_> {
                     self.accept(TokenKind::Semicolon);
                     break;
                 }
-                _ if self.starts_item(self.next) => break,
+                _ if !is_template && self.starts_item(self.next) => break,
                 _ => self.advance(),
             }
         }
@@ -269,9 +271,11 @@ impl Parser<'_> {
             self.next = unmatched;
             self.advance();
         }
-        let names: Vec<String> = self
-            .names_between(start, end_of_header.unwrap_or(self.next))
-            .collect();
+        // The names inside a namespace would be names of the program.
+        let end_of_names = end_of_header
+            .filter(|_| first_word != "namespace")
+            .unwrap_or(self.next);
+        let names: Vec<String> = self.names_between(start, end_of_names).collect();
         program.refused_names.extend(names);
         self.skipped_names.clear();
         self.may_have_skipped_return = false;

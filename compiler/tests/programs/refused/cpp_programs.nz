@@ -1,0 +1,32 @@
+// expect-error N0204 10:1
+// expect-error N0204 12:1
+// expect-error N0204 14:1
+// expect-error N0204 16:1
+// expect-error N0304 20:16
+// expect-error N0304 21:14
+// expect-error N0304 21:28
+// expect-error N0302 28:10
+
+template <typename T> T larger(T left, T right) { return left > right; }
+
+namespace tools { int helper() { return 1; } }
+
+using namespace std;
+
+static int counted() { return helper(); }
+
+int run(int value)
+{
+	float ratio = double(value);
+	int whole = long(ratio) + size_t(ratio);
+	return larger(whole, counted());
+}
+
+int many(int value)
+{
+	mut int total = 0;
+	total = missing;
+	total = missing + missing + missing + missing + missing + missing;
+	total = missing + missing + missing + missing + missing + missing;
+	return total;
+}

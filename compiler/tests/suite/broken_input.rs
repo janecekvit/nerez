@@ -43,10 +43,10 @@ fn answer(text: &str) -> usize {
     }
 }
 
-/// Runs the check for every text of the accepted programs, each on its own thread.
-fn for_every_accepted_text(check: fn(&str)) {
+/// Runs the check for every text of the programs, each on its own thread.
+fn for_every_text(groups: &[&str], check: fn(&str)) {
     std::thread::scope(|scope| {
-        for case in programs("accepted") {
+        for case in groups.iter().flat_map(|group| programs(group)) {
             for file in case.sources.files() {
                 let text = file.text().to_string();
                 scope.spawn(move || on_compiler_stack(|| check(&text)).unwrap());
@@ -57,7 +57,7 @@ fn for_every_accepted_text(check: fn(&str)) {
 
 #[test]
 fn a_program_can_end_at_every_byte() {
-    for_every_accepted_text(|text| {
+    for_every_text(&["accepted"], |text| {
         for end in 0..text.len() {
             if let Some(beginning) = text.get(..end) {
                 let count = answer(beginning);
@@ -69,7 +69,7 @@ fn a_program_can_end_at_every_byte() {
 
 #[test]
 fn a_program_can_lack_or_repeat_every_token() {
-    for_every_accepted_text(|text| {
+    for_every_text(&["accepted", "refused", "stops"], |text| {
         let tokens = lex(FileIndex(0), text).tokens;
         for pair in tokens.windows(2) {
             let (token, next) = (pair[0].range, pair[1].range);

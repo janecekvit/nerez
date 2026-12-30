@@ -2,6 +2,7 @@
 
 use super::{BodyChecker, ResultType};
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
+use crate::parser::cpp_type;
 use crate::source::SourceRange;
 use crate::syntax_tree::{self, ExpressionKind as SyntaxKind, Name};
 use crate::typed_tree::{
@@ -405,6 +406,18 @@ impl BodyChecker<'_, '_> {
             return Some(*index);
         }
         if self.is_refused(name) {
+            return None;
+        }
+        if let Some(value_type) = cpp_type(name) {
+            self.program.diagnostics.push(
+                Diagnostic::new(
+                    DiagnosticCode::UnknownType,
+                    function.range,
+                    format!("Nerez has no type `{name}`"),
+                    format!("a conversion is written as `{value_type}(value)`"),
+                )
+                .with_edit(function.range, value_type.to_string()),
+            );
             return None;
         }
         if let Some(diagnostic) = self.program.reported_functions.get(name) {
