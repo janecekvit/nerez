@@ -1,0 +1,43 @@
+// expect-error N0204 17:1
+// expect-error N0204 22:1
+// expect-error N0204 24:14
+// expect-error N0204 24:23
+// expect-error N0204 31:2
+// expect-error N0204 32:6
+// expect-error N0204 33:2
+// expect-error N0204 34:5
+// expect-error N0204 35:15
+// expect-error N0204 36:25
+// expect-error N0204 37:13
+// expect-error N0204 38:16
+// expect-error N0204 39:18
+// expect-error N0204 40:2
+// expect-error N0204 41:2
+
+class point
+{
+	int x;
+};
+
+int declared(int value);
+
+int declared(const int& value)
+{
+	return value;
+}
+
+int run(int value)
+{
+	const int constant = 1;
+	int const other = 2;
+	constexpr int third = 3;
+	int* pointer = 4;
+	int first = 1, second = 2;
+	int chosen = value > 1 ? first : second;
+	int cast = (int)1.5;
+	float ratio = (double)(value + 1);
+	int converted = static_cast<int>(ratio);
+	switch (value) { case 1: return 1; default: return 2; }
+	do { run(1); } while (value > 1);
+	return constant + other + third;
+}

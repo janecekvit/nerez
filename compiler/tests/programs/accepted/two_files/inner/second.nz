@@ -1,0 +1,6 @@
+int tripled(int value) { return doubled(value) + value; }
+
+test "and the other way \"with quotes\" and žluť"
+{
+	assert doubled(4) == 8;
+}

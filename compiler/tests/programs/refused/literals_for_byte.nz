@@ -1,0 +1,15 @@
+// expect-error N0311 10:15
+// expect-error N0311 11:18
+// expect-error N0311 12:10
+// expect-error N0311 13:14
+// expect-error N0311 14:9
+
+byte run(byte value)
+{
+	mut byte small = 255;
+	byte large = 256;
+	byte negative = -1;
+	small = 1000;
+	small = run(300);
+	return 256;
+}

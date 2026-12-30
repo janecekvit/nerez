@@ -1,0 +1,19 @@
+// expect-error N0402 7:9
+// expect-error N0402 12:2
+// expect-error N0402 18:9
+
+void nothing()
+{
+	return 1;
+}
+
+int number()
+{
+	return;
+}
+
+test "a test returns nothing"
+{
+	if (true) return;
+	return number();
+}

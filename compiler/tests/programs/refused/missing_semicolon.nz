@@ -1,0 +1,11 @@
+// expect-error N0201 7:15
+// expect-error N0201 9:36
+// expect-error N0201 10:18
+
+int run()
+{
+	int first = 1
+	int second = 2;
+	if (first < second) { return first }
+	return second + ;
+}

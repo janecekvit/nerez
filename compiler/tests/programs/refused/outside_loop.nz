@@ -1,0 +1,9 @@
+// expect-error N0403 6:2
+// expect-error N0403 8:19
+
+void run(int count)
+{
+	break;
+	while (count > 1) { break; }
+	if (count > 1) { continue; }
+}

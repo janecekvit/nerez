@@ -1,0 +1,7 @@
+// expect-error N0201 6:9
+// expect-error N0201 7:2
+
+void run()
+{
+	return;;
+};

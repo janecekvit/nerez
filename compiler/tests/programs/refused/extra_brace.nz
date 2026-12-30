@@ -1,0 +1,17 @@
+// expect-error N0201 12:1
+// expect-error N0301 16:9
+
+int run(int value)
+{
+	if (value > 1)
+	{
+		return 1; } }
+	mut int result = value;
+	result += 1;
+	return result;
+}
+
+int next()
+{
+	return true;
+}

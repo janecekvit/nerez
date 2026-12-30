@@ -1,0 +1,6 @@
+// expect-error N0102 5:2
+
+void run()
+{
+	/* this comment never ends
+}

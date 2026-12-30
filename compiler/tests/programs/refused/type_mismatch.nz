@@ -1,0 +1,53 @@
+// expect-error N0301 32:14
+// expect-error N0301 33:20
+// expect-error N0301 34:22
+// expect-error N0301 35:14
+// expect-error N0301 36:14
+// expect-error N0301 37:13
+// expect-error N0301 38:16
+// expect-error N0301 39:14
+// expect-error N0301 41:9
+// expect-error N0301 42:2
+// expect-error N0301 43:2
+// expect-error N0301 44:6
+// expect-error N0301 45:11
+// expect-error N0301 46:9
+// expect-error N0301 47:9
+// expect-error N0301 48:23
+// expect-error N0301 48:32
+// expect-error N0301 49:18
+// expect-error N0301 50:9
+// expect-error N0301 51:22
+// expect-error N0301 52:9
+
+byte small() { return 1; }
+
+float half(float value)
+{
+	return value / 2.0;
+}
+
+int run(int count, float ratio, bool flag)
+{
+	float one = 1;
+	float minus_one = -1;
+	float hexadecimal = 0x10;
+	float sum = count + 1;
+	int whole = ratio;
+	byte cut = count;
+	bool number = 1;
+	int truth = flag;
+	mut byte step = small();
+	step = step + 1;
+	step += 1;
+	step++;
+	if (count) { }
+	else if (ratio) { }
+	while (count - 1) { }
+	for (; count; ) { }
+	bool logic = flag && count || ratio;
+	bool negated = !count;
+	assert count;
+	float halved = half(2);
+	return ratio;
+}

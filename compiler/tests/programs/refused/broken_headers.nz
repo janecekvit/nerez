@@ -1,0 +1,22 @@
+// expect-error N0201 8:12
+// expect-error N0201 15:2
+// expect-error N0201 19:23
+// expect-error N0301 21:9
+
+int run() { return second(1) + third(2); }
+
+int second int value)
+{
+	return value;
+}
+
+int third(int value)
+
+	if (value == 0) return 1;
+	return value;
+}
+
+int fourth(int value, )
+{
+	return true;
+}

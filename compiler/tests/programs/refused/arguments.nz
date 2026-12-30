@@ -1,0 +1,20 @@
+// expect-error N0308 14:13
+// expect-error N0308 15:12
+// expect-error N0308 16:14
+// expect-error N0302 16:24
+// expect-error N0308 17:18
+// expect-error N0308 18:14
+// expect-error N0301 19:13
+// expect-error N0301 19:18
+
+int add(int left, int right) { return left + right; }
+
+int run()
+{
+	int none = add();
+	int one = add(1);
+	int three = add(1, 2, missing);
+	int converted = int();
+	int twice = int(1, 2);
+	return add(1.5, true);
+}

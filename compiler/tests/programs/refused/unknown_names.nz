@@ -1,0 +1,33 @@
+// expect-error N0302 14:14
+// expect-error N0302 16:14
+// expect-error N0302 17:12
+// expect-error N0302 19:26
+// expect-error N0302 21:2
+// expect-error N0303 22:2
+// expect-error N0302 23:9
+// expect-error N0303 24:2
+// expect-error N0304 25:2
+// expect-error N0302 32:9
+
+int run(int count)
+{
+	int first = missing + 1;
+	int second = missing + first;
+	int third = run;
+	int own = own;
+	{ int inner = 1; }
+	if (count > 1) { return inner; }
+	for (int index = 0; index < 1; ) { }
+	index = 1;
+	absent(first);
+	absent(nothing);
+	count(1);
+	number wrong = 1;
+	number again = 2;
+	return wrong + again;
+}
+
+int other(number value)
+{
+	return missing;
+}

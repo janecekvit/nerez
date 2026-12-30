@@ -1,0 +1,7 @@
+// expect-error N0302 7:23
+
+int shared() { return 1; }
+
+test "same" { }
+
+int broken() { return missing; }

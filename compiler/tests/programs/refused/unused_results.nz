@@ -1,0 +1,33 @@
+// expect-error N0312 20:2
+// expect-error N0312 21:2
+// expect-error N0312 22:2
+// expect-error N0312 23:2
+// expect-error N0312 24:2
+// expect-error N0312 25:20
+// expect-error N0313 26:14
+// expect-error N0313 27:20
+// expect-error N0313 28:16
+// expect-error N0313 29:2
+// expect-error N0313 30:9
+// expect-error N0313 33:16
+
+int value() { return 1; }
+
+void nothing() { }
+
+void run(int count)
+{
+	value();
+	count + 1;
+	count;
+	int(1.5);
+	count == 1;
+	for (; count > 1; value()) { }
+	int wrong = nothing();
+	auto also_wrong = nothing();
+	int sum = 1 + nothing();
+	void variable = 1;
+	assert nothing();
+}
+
+void parameter(void empty) { }

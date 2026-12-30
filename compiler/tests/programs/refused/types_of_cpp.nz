@@ -1,0 +1,15 @@
+// expect-error N0304 8:1
+// expect-error N0304 8:13
+// expect-error N0304 10:2
+// expect-error N0304 11:2
+// expect-error N0304 12:2
+// expect-error N0304 13:2
+
+double half(unsigned long long value)
+{
+	size_t copy = value;
+	unsigned char small = 1;
+	long total = small + copy;
+	long double precise = float(total);
+	return precise / 2.0;
+}

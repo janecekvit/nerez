@@ -1,0 +1,31 @@
+// expect-error N0309 17:18
+// expect-error N0309 18:22
+// expect-error N0309 19:22
+// expect-error N0309 20:24
+// expect-error N0309 21:21
+// expect-error N0309 22:19
+// expect-error N0309 23:16
+// expect-error N0309 25:13
+// expect-error N0309 26:10
+// expect-error N0309 27:22
+// expect-error N0309 28:23
+// expect-error N0309 29:24
+// expect-error N0309 30:15
+
+bool run(int count, float ratio, bool flag, byte small)
+{
+	float product = 2 * ratio;
+	float sum = ratio + 1;
+	float mixed = ratio * count;
+	float widened = ratio + small;
+	float rest = ratio % 2.0;
+	int truth = flag + 1;
+	int negated = -flag;
+	mut float changed = 1.0;
+	changed += 1;
+	changed %= 2.0;
+	bool ordered = flag < true;
+	bool compared = flag == 1;
+	bool equal = ratio == 1;
+	return count < ratio;
+}

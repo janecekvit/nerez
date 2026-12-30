@@ -1,0 +1,24 @@
+// expect-stop 5:22 division by zero: 1 / 0
+// expect-stop 5:22 division by zero: 1 / 0
+// expect-stop 5:22 division by zero: 1 / 0
+
+int first() { return 1 / 0; }
+
+int second() { return 2 / 0; }
+
+int both(int left, int right) { return left + right; }
+
+test "operands run from left to right"
+{
+	assert first() + second() == 0;
+}
+
+test "so do both sides of a comparison"
+{
+	assert first() < second();
+}
+
+test "and arguments"
+{
+	assert both(first(), second()) == 0;
+}

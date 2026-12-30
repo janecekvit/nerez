@@ -1,0 +1,8 @@
+// expect-error N0314 4:1
+// expect-error N0314 4:10
+
+auto run(auto value)
+{
+	auto copy = value;
+	return copy;
+}

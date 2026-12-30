@@ -1,0 +1,32 @@
+// expect-error N0305 10:24
+// expect-error N0305 13:6
+// expect-error N0305 15:8
+// expect-error N0305 19:11
+// expect-error N0305 20:6
+// expect-error N0305 28:5
+// expect-error N0301 28:20
+// expect-error N0306 32:6
+
+int run(int value, int value)
+{
+	int total = 1;
+	int total = 2;
+	{
+		bool total = true;
+		assert total;
+	}
+	assert total == 2;
+	for (int value = 0; value < 1; ) { }
+	int other = 1;
+	{ int inner = 1; }
+	{ int inner = 2; }
+	return total;
+}
+
+int other() { return 1; }
+
+int run() { return true; }
+
+test "same" { }
+
+test "same" { }

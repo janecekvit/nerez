@@ -1,0 +1,22 @@
+// expect-error N0201 12:5
+// expect-error N0301 12:24
+// expect-error N0201 13:10
+// expect-error N0201 14:8
+// expect-error N0201 15:16
+// expect-error N0201 17:3
+// expect-error N0201 19:6
+// expect-error N0201 20:14
+
+int run(int value)
+{
+	if value < 0 { return true; }
+	else if value == 1) return 2;
+	while value > 5 { }
+	if (value > 7 { return 3; }
+	else if (value > 6
+		return 4;
+	else return 5;
+	for mut int index = 0; index < 1; index++) { }
+	if (value + ) return 6; else return 7;
+	return 8;
+}

@@ -1,0 +1,139 @@
+/* Every statement of the language,
+   also in unusual forms. */
+int sign(int value)
+{
+	if (value < 0)
+		return -1;
+	else if (value == 0)
+		return 0;
+	else
+		return 1;
+}
+
+int first_divisor(int number)
+{
+	for (mut int divisor = 2; ; divisor++)
+	{
+		if (number % divisor == 0) return divisor;
+	}
+}
+
+int count_down(int start)
+{
+	mut int current = start;
+	while (true)
+	{
+		if (current <= 0) break;
+		current -= 3;
+	}
+	return current;
+}
+
+int odd_sum(int limit)
+{
+	mut int total = 0;
+	for (mut int index = 0; index < limit; index++)
+	{
+		if (index % 2 == 0) continue;
+		total += index;
+	}
+	return total;
+}
+
+int nested_loops(int size)
+{
+	mut int count = 0;
+	for (mut int row = 0; row < size; ++row)
+		for (mut int column = 0; column < size; column += 1)
+		{
+			if (column > row) break;
+			count++;
+		}
+	return count;
+}
+
+int endless(int limit)
+{
+	mut int value = 1;
+	for (;;)
+	{
+		value *= 2;
+		if (value > limit) { return value; }
+	}
+}
+
+int unreachable()
+{
+	return 1;
+	return 2;
+}
+
+void nothing() { }
+
+void early(bool leave)
+{
+	if (leave) return;
+	nothing();
+}
+
+test "if chooses one branch"
+{
+	assert sign(-5) == -1;
+	assert sign(0) == 0;
+	assert sign(7) == 1;
+	mut int chosen = 0;
+	if (chosen == 1) { chosen = 5; }
+	assert chosen == 0;
+	if (chosen == 0) { } else { chosen = 6; }
+	assert chosen == 0;
+}
+
+test "an else belongs to the closest if"
+{
+	mut int chosen = 0;
+	if (true)
+		if (false) chosen = 1;
+		else chosen = 2;
+	assert chosen == 2;
+}
+
+test "loops"
+{
+	assert first_divisor(91) == 7;
+	assert count_down(10) == -2;
+	assert odd_sum(10) == 25;
+	assert nested_loops(4) == 10;
+	assert endless(100) == 128;
+	mut int index = 0;
+	while (index < 5) index++;
+	assert index == 5;
+	for (index = 9; index > 2; index--) { }
+	assert index == 2;
+	for (; index < 4; ) { index++; }
+	assert index == 4;
+}
+
+test "blocks end the names inside them"
+{
+	auto value = 1;
+	{
+		int inner = value + 1;
+		assert inner == 2;
+	}
+	{
+		bool inner = true;
+		assert inner;
+	}
+	assert value == 1;
+}
+
+test "the rest"
+{
+	early(true);
+	early(false);
+	assert unreachable() == 1;
+	auto text = 2.5;
+	assert text == 2.5;
+	if (text > 2.0) return;
+	assert false;
+}

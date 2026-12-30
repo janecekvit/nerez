@@ -1,0 +1,12 @@
+// expect-error N0103 4:6
+// expect-error N0106 9:17
+
+test "the name has no end
+{
+	assert true;
+}
+
+test "tabs\tand \x escapes"
+{
+	assert true;
+}

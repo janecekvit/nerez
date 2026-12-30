@@ -1,0 +1,53 @@
+float infinity()
+{
+	return 1.0 / 0.0;
+}
+
+bool is_number(float value)
+{
+	return value == value;
+}
+
+test "arithmetic follows IEEE 754"
+{
+	assert 0.1 + 0.2 != 0.3;
+	assert 0.5 + 0.25 == 0.75;
+	assert 1.5 - 2.0 == -0.5;
+	assert 1.5 * 4.0 == 6.0;
+	assert 1.0 / 4.0 == 0.25;
+	assert 1.5e3 == 1500.0;
+	assert 25.0E-1 == 2.5;
+}
+
+test "division by zero and overflow do not stop"
+{
+	assert infinity() > 1.7e308;
+	assert -infinity() < -1.7e308;
+	assert 1.0e308 * 10.0 == infinity();
+	assert 1.0 / -0.0 == -infinity();
+	assert -0.0 == 0.0;
+}
+
+test "NaN equals nothing"
+{
+	float nothing = 0.0 / 0.0;
+	assert !is_number(nothing);
+	assert nothing != nothing;
+	assert !(nothing < 1.0) && !(nothing >= 1.0);
+	assert is_number(infinity());
+}
+
+test "a float changes like an int"
+{
+	mut float value = 1.5;
+	value += 1.0;
+	value -= 0.5;
+	value *= 4.0;
+	value /= 2.0;
+	assert value == 4.0;
+	value++;
+	value--;
+	assert value == 4.0;
+	assert 1.0 <= value && value >= 4.0;
+	assert -value == -4.0;
+}

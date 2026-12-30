@@ -1,0 +1,30 @@
+// expect-error N0104 17:14
+// expect-error N0104 18:20
+// expect-error N0104 19:14
+// expect-error N0104 20:15
+// expect-error N0104 21:18
+// expect-error N0104 22:15
+// expect-error N0104 23:15
+// expect-error N0104 24:16
+// expect-error N0104 25:16
+// expect-error N0105 26:18
+// expect-error N0105 27:19
+// expect-error N0105 28:27
+// expect-error N0105 29:19
+
+void run()
+{
+	int octal = 010;
+	int hexadecimal = 0xFG;
+	int upper = 0XFF;
+	int suffix = 10L;
+	int separated = 1''000;
+	float half = .5;
+	float five = 5.;
+	float third = 0.3f;
+	float large = 1e5;
+	int too_large = 9223372036854775808;
+	int too_small = -9223372036854775809;
+	int not_the_smallest = -(9223372036854775808);
+	float infinite = 1.0e400;
+}

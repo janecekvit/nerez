@@ -1,0 +1,10 @@
+// expect-error N0207 6:6
+// expect-error N0207 7:12
+
+int run()
+{
+	int total;
+	mut float ratio;
+	total = 1;
+	return total;
+}
