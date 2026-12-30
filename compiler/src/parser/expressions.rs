@@ -174,6 +174,9 @@ impl Parser<'_> {
     fn parse_primary(&mut self) -> Parsed<Expression> {
         let range = self.range();
         let kind = match self.kind() {
+            _ if self.is_word_as_value() => {
+                ExpressionKind::Name(self.token_text(self.next).to_string())
+            }
             TokenKind::IntegerLiteral(magnitude) => self.integer_literal(magnitude),
             TokenKind::FloatLiteral(value) => ExpressionKind::Float(value),
             TokenKind::True => ExpressionKind::Boolean(true),
@@ -301,7 +304,7 @@ impl Parser<'_> {
 
     /// The type of a cast whose name stands at the index, before the closing symbol.
     fn cast_target(&self, index: usize, closing: TokenKind) -> Option<ValueType> {
-        if self.kind_at(index + 1) != closing {
+        if self.kind_at(index + 1) != closing || self.names_variable(index) {
             return None;
         }
         value_type(self.kind_at(index)).or_else(|| cpp_type(self.token_text(index)))

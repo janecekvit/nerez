@@ -33,6 +33,8 @@ pub struct Function {
 
 #[derive(Debug)]
 pub struct Parameter {
+    /// `mut` in front of it is already reported.
+    pub is_mutable: bool,
     pub type_name: TypeName,
     pub name: Name,
 }

@@ -300,3 +300,20 @@ fn long_flat_programs_have_no_limit() {
     );
     assert_eq!(refusals(&in_function(&format!("{branches}{{ }}"))), [""; 0]);
 }
+
+#[test]
+fn a_word_that_is_taken_says_so_when_it_is_used_as_a_name() {
+    let names = [
+        ("int view = 1;", "`view` cannot be a name", "reserved"),
+        ("int byte = 1;", "`byte` cannot be a name", "type"),
+        ("int while = 1;", "`while` cannot be a name", "statement"),
+        ("int class = 1;", "`class` cannot be a name", "C++"),
+    ];
+    for (text, message, reason) in names {
+        let diagnostics = parse_text(&in_function(text)).1;
+        assert_eq!(diagnostics.len(), 1, "{text}");
+        assert_eq!(diagnostics[0].message, message);
+        assert!(diagnostics[0].reason.contains(reason), "{diagnostics:?}");
+        assert!(diagnostics[0].reason.contains("choose another name"));
+    }
+}

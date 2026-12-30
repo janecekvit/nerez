@@ -178,7 +178,12 @@ impl<'program> TypeChecker<'program> {
         let mut checker = BodyChecker::new(self, &function.body, result);
         for (position, parameter) in function.parameters.iter().enumerate() {
             let value_type = checker.program.signatures[index].parameters[position];
-            checker.declare(&parameter.name, value_type, Mutability::Parameter);
+            let mutability = if parameter.is_mutable {
+                Mutability::Mutable
+            } else {
+                Mutability::Parameter
+            };
+            checker.declare(&parameter.name, value_type, mutability);
         }
         let body = checker.check_body(&function.body, Some(&function.name.text));
         Function {

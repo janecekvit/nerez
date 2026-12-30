@@ -1,0 +1,75 @@
+// expect-error N0203 23:17
+// expect-error N0201 23:28
+// expect-error N0203 30:9
+// expect-error N0301 35:39
+// expect-error N0203 36:10
+// expect-error N0301 42:15
+// expect-error N0201 43:10
+// expect-error N0203 48:6
+// expect-error N0203 49:2
+// expect-error N0203 50:2
+// expect-error N0203 52:7
+// expect-error N0203 55:9
+// expect-error N0203 56:15
+// expect-error N0203 57:6
+// expect-error N0201 57:16
+// expect-error N0204 59:6
+// expect-error N0201 61:10
+// expect-error N0201 64:6
+// expect-error N0203 67:6
+// expect-error N0307 68:2
+// expect-error N0301 74:9
+
+int divided(int view, byte byte)
+{
+	return view / byte;
+}
+
+int other(int value)
+{
+	return view + value;
+}
+
+int run(bool flag)
+{
+	int result = divided(4, 2) + divided(1.5, 2);
+	mut int view = 1;
+	view = 2;
+	view += 1;
+	view++;
+	++view;
+	assert view < 9 && -view < view - 1;
+	bool wrong = view;
+	mut int byte = 1;
+	byte = 2;
+	byte--;
+	assert byte == 1 && (byte) - 1 == 0;
+	byte small = byte(byte);
+	int vector = small;
+	vector<int> values = vector;
+	print(vector);
+	{
+		int map = 1;
+		assert map == 1;
+	}
+	assert map == 1;
+	for (mut int match = 0; match < 3; match++) { }
+	int move = (1 2);
+	assert move == 1;
+	int class = 1;
+	assert class == 1;
+	mut int test = 1;
+	test = 2;
+	assert test == 2;
+	int if = 1;
+	assert if == 1;
+	if (flag) return 1;
+	int string = 1;
+	string = 2;
+	return result;
+}
+
+test "the next item is still found"
+{
+	assert 1;
+}

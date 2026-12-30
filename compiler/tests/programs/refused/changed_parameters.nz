@@ -1,0 +1,18 @@
+// expect-error N0203 6:9
+// expect-error N0203 6:24
+// expect-error N0301 14:10
+// expect-error N0307 15:2
+
+int run(mut int first, mut float second, int third)
+{
+	first = 1;
+	first += 2;
+	first++;
+	second = 1.0;
+	second += 2.0;
+	--second;
+	first = second;
+	third = 1;
+	third += 1;
+	return first;
+}

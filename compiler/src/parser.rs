@@ -36,6 +36,7 @@ pub fn parse(
         lacks_closing_brace: false,
         balanced_until: 0,
         skipped_names: HashSet::new(),
+        words_as_names: Vec::new(),
         may_have_skipped_return: false,
     };
     parser.parse_items(program);
@@ -59,6 +60,8 @@ struct Parser<'source> {
     /// Up to here every `}` at the top level is known to have its `{`.
     balanced_until: usize,
     skipped_names: HashSet<String>,
+    /// Taken words that a declaration in scope uses as its name, which is already reported.
+    words_as_names: Vec<&'source str>,
     may_have_skipped_return: bool,
 }
 
@@ -120,6 +123,87 @@ impl<'source> Parser<'source> {
         };
         self.advance();
         Ok(name)
+    }
+
+    /// Reads the name of a variable or a parameter. A taken word is reported and becomes the name,
+    /// so that its uses are no new mistakes. `ends` are the tokens that show that it is a name.
+    fn expect_variable_name(
+        &mut self,
+        expected: &str,
+        reason: &str,
+        ends: &[TokenKind],
+    ) -> Parsed<Name> {
+        let is_name =
+            self.starts_taken_word(self.next) && ends.contains(&self.kind_at(self.next + 1));
+        if !is_name {
+            return self.expect_name(expected, reason);
+        }
+        let word = self.token_text(self.next);
+        let range = self.range();
+        let (code, taken) = match self.kind() {
+            TokenKind::ReservedWord => (
+                DiagnosticCode::NotSupportedYet,
+                "is reserved for a later version of Nerez",
+            ),
+            TokenKind::CppWord | TokenKind::Const => (
+                DiagnosticCode::NotInNerez,
+                "is reserved, because it means something else in C++",
+            ),
+            TokenKind::Void | TokenKind::Auto => {
+                (DiagnosticCode::UnexpectedToken, "stands for a type")
+            }
+            kind if value_type(kind).is_some() => (DiagnosticCode::UnexpectedToken, "is a type"),
+            _ => (
+                DiagnosticCode::UnexpectedToken,
+                "is a part of a statement or a test",
+            ),
+        };
+        self.report(
+            code,
+            range,
+            format!("`{word}` cannot be a name"),
+            format!("the word {taken}; choose another name"),
+        );
+        self.words_as_names.push(word);
+        self.advance();
+        Ok(Name {
+            text: word.to_string(),
+            range,
+        })
+    }
+
+    /// Whether a word stands at the index that is neither a name nor a value.
+    fn starts_taken_word(&self, index: usize) -> bool {
+        !matches!(
+            self.kind_at(index),
+            TokenKind::Identifier | TokenKind::True | TokenKind::False
+        ) && self
+            .token_text(index)
+            .starts_with(|first: char| first.is_ascii_alphabetic())
+    }
+
+    fn names_variable(&self, index: usize) -> bool {
+        self.kind_at(index) != TokenKind::Identifier
+            && self.words_as_names.contains(&self.token_text(index))
+    }
+
+    /// Whether the current word stands for a variable where a value is expected.
+    fn is_word_as_value(&self) -> bool {
+        let following = self.next + 1;
+        self.names_variable(self.next)
+            && (self.kind_at(following) == TokenKind::Minus || !self.starts_expression(following))
+            && self.kind_at(following) != TokenKind::LeftBrace
+    }
+
+    /// Whether the current word stands for a variable at the start of a statement. Where the word
+    /// could have its own meaning, it has it.
+    fn is_word_as_target(&self) -> bool {
+        let following = self.kind_at(self.next + 1);
+        let changes = following == TokenKind::Assign
+            || statements::compound_operator(following).is_some()
+            || (statements::step_operator(following).is_some()
+                && !self.starts_expression(self.next + 2));
+        self.names_variable(self.next) && changes
     }
 
     /// The first token of a new line where the semicolon is missing is not a mistake by itself.
@@ -401,7 +485,15 @@ impl<'source> Parser<'source> {
     }
 
     fn starts_item(&self, index: usize) -> bool {
-        self.kind_at(index) == TokenKind::Test || self.starts_function(index)
+        self.starts_test(index) || self.starts_function(index)
+    }
+
+    fn starts_test(&self, index: usize) -> bool {
+        let has_name = matches!(
+            self.kind_at(index + 1),
+            TokenKind::StringLiteral | TokenKind::InvalidLiteral
+        );
+        self.kind_at(index) == TokenKind::Test && (has_name || !self.names_variable(index))
     }
 
     fn closing_parenthesis(&self, opening: usize, allows_semicolons: bool) -> Option<usize> {
@@ -442,7 +534,9 @@ impl<'source> Parser<'source> {
 
     fn names_between(&self, start: usize, end: usize) -> impl Iterator<Item = String> {
         (start..end)
-            .filter(|index| self.kind_at(*index) == TokenKind::Identifier)
+            .filter(|index| {
+                self.kind_at(*index) == TokenKind::Identifier || self.names_variable(*index)
+            })
             .map(|index| self.token_text(index).to_string())
     }
 

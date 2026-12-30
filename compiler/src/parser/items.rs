@@ -129,7 +129,8 @@ impl Parser<'_> {
     }
 
     fn parse_parameter(&mut self) -> Parsed<Parameter> {
-        if self.kind() == TokenKind::Mut {
+        let is_mutable = self.kind() == TokenKind::Mut;
+        if is_mutable {
             let range = self.range();
             self.report(
                 DiagnosticCode::NotSupportedYet,
@@ -141,11 +142,16 @@ impl Parser<'_> {
         }
         let type_name: TypeName = self.parse_type()?;
         self.refuse_reference(true);
-        let name = self.expect_name(
+        let name = self.expect_variable_name(
             "the name of a parameter",
             "every parameter has a type and a name",
+            &[TokenKind::Comma, TokenKind::RightParenthesis],
         )?;
-        Ok(Parameter { type_name, name })
+        Ok(Parameter {
+            is_mutable,
+            type_name,
+            name,
+        })
     }
 
     fn parse_test(&mut self) -> Parsed<Test> {
@@ -178,6 +184,7 @@ impl Parser<'_> {
         } else {
             self.refuse_code_behind_body(&block);
         }
+        self.words_as_names.clear();
         Ok(Body {
             block,
             skipped_names: std::mem::take(&mut self.skipped_names),
@@ -221,8 +228,9 @@ impl Parser<'_> {
                 TokenKind::LeftBrace => open += 1,
                 TokenKind::RightBrace if open > 0 => open -= 1,
                 TokenKind::RightBrace => return Some(index),
-                TokenKind::Test if open == 0 => return None,
-                _ if open == 0 && self.starts_header(index) => return None,
+                _ if open == 0 && (self.starts_test(index) || self.starts_header(index)) => {
+                    return None;
+                }
                 _ => {}
             }
         }
@@ -278,6 +286,7 @@ impl Parser<'_> {
         let names: Vec<String> = self.names_between(start, end_of_names).collect();
         program.refused_names.extend(names);
         self.skipped_names.clear();
+        self.words_as_names.clear();
         self.may_have_skipped_return = false;
     }
 }

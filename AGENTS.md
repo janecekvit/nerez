@@ -48,4 +48,5 @@ of each stop as `// expect-stop 4:9 division by zero: 1 / 0`. A directory there 
   no helper that is used only once unless it makes the caller clearer.
 - Commits are signed, in English and in the imperative, without any mention of AI. Nobody pushes to
   `main` or rewrites history; changes come as pull requests.
-- A pull request that changes how something works updates this file too.
+- A pull request that changes how something works updates this file too, and one that builds a
+  milestone updates the status line of the design.

@@ -1,6 +1,6 @@
 # The first version of Nerez
 
-Status: proposed. Nothing here is built yet.
+Status: milestone 1 is built, the rest is not.
 
 ## Intent
 

@@ -20,6 +20,7 @@ impl Parser<'_> {
     pub(super) fn parse_block(&mut self) -> Block {
         let opening = self.range();
         self.advance();
+        let outer_words = self.words_as_names.len();
         let mut statements = Vec::new();
         while !self.lacks_closing_brace {
             match self.kind() {
@@ -40,6 +41,7 @@ impl Parser<'_> {
                 }
             }
         }
+        self.words_as_names.truncate(outer_words);
         Block {
             statements,
             range: opening.to(self.previous_range()),
@@ -106,12 +108,22 @@ impl Parser<'_> {
     fn parse_statement(&mut self) -> Parsed<Statement> {
         let start = self.range();
         let kind = match self.kind() {
+            _ if self.is_word_as_target() => {
+                let kind = self.parse_simple_statement()?;
+                self.expect_semicolon()?;
+                kind
+            }
             TokenKind::LeftBrace => {
                 StatementKind::Block(self.nested(|parser| Ok(parser.parse_block()))?)
             }
             TokenKind::If => self.parse_if()?,
             TokenKind::While => self.parse_while()?,
-            TokenKind::For => self.parse_for()?,
+            TokenKind::For => {
+                let outer_words = self.words_as_names.len();
+                let parsed = self.parse_for();
+                self.words_as_names.truncate(outer_words);
+                parsed?
+            }
             TokenKind::Break => {
                 self.advance();
                 self.expect_semicolon()?;
@@ -233,7 +245,7 @@ impl Parser<'_> {
         let step = if self.kind() == TokenKind::RightParenthesis {
             None
         } else {
-            if self.starts_declaration() {
+            if !self.is_word_as_target() && self.starts_declaration() {
                 return Err(self.unexpected("an assignment or a call", REASON));
             }
             let kind = self.parse_simple_statement()?;
@@ -310,6 +322,7 @@ impl Parser<'_> {
             if parser.kind() == TokenKind::LeftBrace {
                 return Ok(parser.parse_block());
             }
+            let outer_words = parser.words_as_names.len();
             let first = parser.next;
             let start = parser.range();
             let statements = match parser.parse_statement() {
@@ -319,6 +332,7 @@ impl Parser<'_> {
                     Vec::new()
                 }
             };
+            parser.words_as_names.truncate(outer_words);
             Ok(Block {
                 statements,
                 range: start.to(parser.previous_range()),
@@ -344,7 +358,7 @@ impl Parser<'_> {
 
     /// Reads a declaration, an assignment or a call without its `;`.
     fn parse_simple_statement(&mut self) -> Parsed<StatementKind> {
-        if self.starts_declaration() {
+        if !self.is_word_as_target() && self.starts_declaration() {
             return self.parse_declaration();
         }
         let start = self.range();
@@ -358,7 +372,7 @@ impl Parser<'_> {
                 range: start.to(self.previous_range()),
             });
         }
-        if !self.starts_expression(self.next) {
+        if !self.starts_expression(self.next) && !self.is_word_as_target() {
             return Err(self.unexpected(
                 "a statement",
                 "a statement is a declaration, an assignment, a call, a condition, a loop, \
@@ -424,9 +438,10 @@ impl Parser<'_> {
         if type_name.kind == TypeNameKind::Invalid {
             return Err(Reported);
         }
-        let name = self.expect_name(
+        let name = self.expect_variable_name(
             "the name of a variable",
             "a declaration has a type, a name and a value",
+            &[TokenKind::Assign, TokenKind::Semicolon],
         )?;
         if self.kind() == TokenKind::Semicolon {
             self.report(
