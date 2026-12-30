@@ -1,0 +1,18 @@
+// expect-error N0201 9:17
+// expect-error N0301 10:16
+// expect-error N0201 11:13
+// expect-error N0302 11:29
+// expect-error N0301 17:9
+
+int first()
+{
+	int broken = 1 2;
+	float ratio = 1;
+	if (broken ratio) { return unknown; }
+	return broken;
+}
+
+int second()
+{
+	return 1.5;
+}

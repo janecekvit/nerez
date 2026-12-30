@@ -1,0 +1,59 @@
+// expect-error N0203 22:1
+// expect-error N0203 28:1
+// expect-error N0203 30:5
+// expect-error N0203 32:11
+// expect-error N0203 32:24
+// expect-error N0203 32:39
+// expect-error N0203 44:2
+// expect-error N0203 45:2
+// expect-error N0203 46:16
+// expect-error N0203 47:19
+// expect-error N0203 48:23
+// expect-error N0203 49:20
+// expect-error N0203 50:23
+// expect-error N0203 51:15
+// expect-error N0203 52:28
+// expect-error N0203 53:2
+// expect-error N0203 54:5
+// expect-error N0203 55:2
+// expect-error N0203 56:20
+// expect-error N0203 58:6
+
+struct finding
+{
+	string file;
+	int line;
+};
+
+enum color { red, green };
+
+int total = 1;
+
+int count(string text, mut int start) fails
+{
+	return start;
+}
+
+finding first(finding other)
+{
+	return other;
+}
+
+void run(int value)
+{
+	vector<int> values;
+	string text = "text";
+	auto length = "text";
+	auto part = value.part;
+	auto element = values[0];
+	auto bits = value & 1;
+	auto shifted = value << 2;
+	auto moved = move value;
+	auto checked = count(text)?;
+	print(length + part + element);
+	std::abort();
+	match (value) { 1: run(1), 2: run(2) }
+	for (auto element : values) run(element);
+	run(total + moved + checked);
+	run(mut value);
+}

@@ -311,11 +311,16 @@ impl Parser<'_> {
         if self.starts_declaration() {
             return self.parse_declaration();
         }
+        let start = self.range();
         if let Some(operator) = step_operator(self.kind()) {
             self.advance();
             let operand = self.parse_operators()?;
             let target = self.assigned_name(operand)?;
-            return Ok(StatementKind::Step { target, operator });
+            return Ok(StatementKind::Step {
+                target,
+                operator,
+                range: start.to(self.previous_range()),
+            });
         }
         if !self.starts_expression(self.next) {
             return Err(self.unexpected(
@@ -329,7 +334,11 @@ impl Parser<'_> {
         if let Some(operator) = step_operator(assignment) {
             let target = self.assigned_name(expression)?;
             self.advance();
-            return Ok(StatementKind::Step { target, operator });
+            return Ok(StatementKind::Step {
+                target,
+                operator,
+                range: start.to(self.previous_range()),
+            });
         }
         if assignment == TokenKind::Assign {
             let target = self.assigned_name(expression)?;
@@ -339,11 +348,13 @@ impl Parser<'_> {
         }
         if let Some(operator) = compound_operator(assignment) {
             let target = self.assigned_name(expression)?;
+            let operator_range = self.range();
             self.advance();
             let value = self.parse_expression()?;
             return Ok(StatementKind::CompoundAssignment {
                 target,
                 operator,
+                operator_range,
                 value,
             });
         }

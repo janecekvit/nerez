@@ -1,0 +1,8 @@
+// expect-error N0305 6:5
+// expect-error N0306 8:6
+
+int use() { return shared(); }
+
+int shared() { return 2; }
+
+test "same" { }

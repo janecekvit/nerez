@@ -97,12 +97,14 @@ pub enum StatementKind {
     CompoundAssignment {
         target: Name,
         operator: ArithmeticOperator,
+        operator_range: SourceRange,
         value: Expression,
     },
     /// `++` adds one and `--` subtracts one.
     Step {
         target: Name,
         operator: ArithmeticOperator,
+        range: SourceRange,
     },
     Expression(Expression),
     If {

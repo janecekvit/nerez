@@ -1,0 +1,13 @@
+// expect-error N0101 6:5
+// expect-error N0101 8:16
+// expect-error N0204 9:16
+// expect-error N0204 13:1
+
+int délka()
+{
+	int count = 1 @ 2;
+	byte letter = 'a';
+	return count;
+}
+
+#include <vector>

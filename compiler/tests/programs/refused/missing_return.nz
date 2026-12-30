@@ -1,0 +1,44 @@
+// expect-error N0401 8:1
+// expect-error N0401 14:1
+// expect-error N0401 19:1
+// expect-error N0401 28:1
+
+int nothing()
+{
+}
+
+int one_branch(int value)
+{
+	if (value > 1) { return 1; }
+	else if (value > 2) { return 2; }
+}
+
+int loop(int value)
+{
+	while (value > 1) { return 1; }
+}
+
+int endless_with_break(int value)
+{
+	while (true)
+	{
+		while (true) { }
+		if (value > 1) break;
+	}
+}
+
+int endless(int value)
+{
+	while (true)
+	{
+		while (true) break;
+	}
+}
+
+int endless_for() { for (;;) { } }
+
+int all_branches(int value)
+{
+	if (value > 1) return 1;
+	else { return 2; }
+}

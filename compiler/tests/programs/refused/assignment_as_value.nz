@@ -1,0 +1,16 @@
+// expect-error N0206 10:25
+// expect-error N0206 11:16
+// expect-error N0206 12:11
+// expect-error N0206 13:12
+// expect-error N0206 14:16
+
+int run(int limit)
+{
+	mut int first = 1;
+	mut int second = first = 2;
+	second = first++;
+	second = --first;
+	if (first = limit) { return 1; }
+	while ((first += 1) < limit) { }
+	return first;
+}

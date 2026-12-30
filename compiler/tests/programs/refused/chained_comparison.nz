@@ -1,0 +1,8 @@
+// expect-error N0205 6:32
+// expect-error N0205 7:25
+
+bool run(int first, int second, int third)
+{
+	bool ordered = first < second < third;
+	return first == second == true;
+}

@@ -1,0 +1,10 @@
+// expect-error N0310 7:15
+// expect-error N0310 8:19
+// expect-error N0310 9:15
+
+void run(bool flag, float ratio)
+{
+	int number = int(flag);
+	float fraction = float(true);
+	bool truth = bool(ratio);
+}

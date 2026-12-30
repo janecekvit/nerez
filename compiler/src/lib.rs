@@ -6,7 +6,31 @@ pub mod lexer;
 pub mod parser;
 pub mod source;
 pub mod syntax_tree;
+pub mod type_checker;
+pub mod typed_tree;
 pub mod values;
+
+use diagnostics::Diagnostic;
+use source::{FileIndex, SourceSet};
+
+/// Checks a program and gives its typed tree, or everything that is wrong with it, sorted.
+pub fn analyze(sources: &SourceSet) -> Result<typed_tree::Program, Vec<Diagnostic>> {
+    let mut program = syntax_tree::Program::default();
+    let mut diagnostics = Vec::new();
+    for (index, file) in sources.files().iter().enumerate() {
+        parser::parse(
+            FileIndex(index),
+            file.text(),
+            &mut program,
+            &mut diagnostics,
+        );
+    }
+    let typed = type_checker::check(sources, &program, &mut diagnostics);
+    typed.ok_or_else(|| {
+        diagnostics::sort(&mut diagnostics);
+        diagnostics
+    })
+}
 
 /// Enough for the deepest nesting that the parser allows, also in a debug build.
 const STACK_SIZE: usize = 64 * 1024 * 1024;
