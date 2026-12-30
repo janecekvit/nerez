@@ -1,5 +1,6 @@
 //! The compiler of Nerez, an experimental memory-safe language with C++ syntax.
 
+pub mod command_line;
 pub mod diagnostics;
 pub mod intermediate;
 pub mod interpreter;
@@ -7,6 +8,7 @@ pub mod json;
 pub mod lexer;
 pub mod lowering;
 pub mod parser;
+pub mod report;
 pub mod source;
 pub mod syntax_tree;
 pub mod type_checker;
