@@ -1,0 +1,80 @@
+// Small functions on numbers, with their tests. Run them with `nerez test examples`.
+
+int greatest_common_divisor(int left, int right)
+{
+	mut int larger = left;
+	mut int smaller = right;
+	while (smaller != 0)
+	{
+		int rest = larger % smaller;
+		larger = smaller;
+		smaller = rest;
+	}
+	return larger;
+}
+
+bool is_prime(int number)
+{
+	if (number < 2) return false;
+	for (mut int divisor = 2; divisor <= number / divisor; divisor++)
+	{
+		if (number % divisor == 0) return false;
+	}
+	return true;
+}
+
+int count_primes(int limit)
+{
+	mut int count = 0;
+	for (mut int number = 0; number < limit; number++)
+	{
+		if (is_prime(number)) count++;
+	}
+	return count;
+}
+
+// The square root of a positive number by Newton's method.
+float square_root(float number)
+{
+	mut float guess = number;
+	for (mut int round = 0; round < 60; round++)
+	{
+		guess = (guess + number / guess) / 2.0;
+	}
+	return guess;
+}
+
+// The grey of a pixel, as television weighs the colors.
+byte grey(byte red, byte green, byte blue)
+{
+	return byte((299 * red + 587 * green + 114 * blue) / 1000);
+}
+
+test "the greatest common divisor"
+{
+	assert greatest_common_divisor(12, 18) == 6;
+	assert greatest_common_divisor(17, 5) == 1;
+	assert greatest_common_divisor(0, 9) == 9;
+}
+
+test "primes"
+{
+	assert is_prime(2) && is_prime(97);
+	assert !is_prime(1) && !is_prime(91);
+	assert count_primes(100) == 25;
+}
+
+test "the square root"
+{
+	float root = square_root(2.0);
+	assert root > 1.414213562;
+	assert root < 1.414213563;
+	assert int(square_root(144.0) + 0.5) == 12;
+}
+
+test "grey"
+{
+	assert grey(255, 255, 255) == 255;
+	assert grey(255, 0, 0) == 76;
+	assert grey(0, 0, 0) == 0;
+}
