@@ -1,14 +1,17 @@
 //! The compiler of Nerez, an experimental memory-safe language with C++ syntax.
 
 pub mod diagnostics;
+pub mod intermediate;
 pub mod json;
 pub mod lexer;
+pub mod lowering;
 pub mod parser;
 pub mod source;
 pub mod syntax_tree;
 pub mod type_checker;
 pub mod typed_tree;
 pub mod values;
+pub mod verifier;
 
 use diagnostics::Diagnostic;
 use source::{FileIndex, SourceSet};
@@ -30,6 +33,22 @@ pub fn analyze(sources: &SourceSet) -> Result<typed_tree::Program, Vec<Diagnosti
         diagnostics::sort(&mut diagnostics);
         diagnostics
     })
+}
+
+#[derive(Debug)]
+pub enum CompileError {
+    /// The program is wrong; everything that is wrong with it, sorted.
+    Refused(Vec<Diagnostic>),
+    /// The compiler is wrong.
+    Internal(String),
+}
+
+/// Checks a program and gives its verified IR.
+pub fn compile(sources: &SourceSet) -> Result<intermediate::Program, CompileError> {
+    let typed = analyze(sources).map_err(CompileError::Refused)?;
+    let program = lowering::lower(typed).map_err(CompileError::Internal)?;
+    verifier::verify(&program).map_err(CompileError::Internal)?;
+    Ok(program)
 }
 
 /// Enough for the deepest nesting that the parser allows, also in a debug build.
