@@ -1,0 +1,63 @@
+// expect-stop 17:12 integer overflow: 9223372036854775807 + 1
+// expect-stop 23:9 integer overflow: -9223372036854775808 - 1
+// expect-stop 28:13 integer overflow: 9223372036854775807 * 2
+// expect-stop 33:9 integer overflow: 9223372036854775807 + 2
+// expect-stop 38:9 integer overflow: -(-9223372036854775808)
+// expect-stop 44:2 integer overflow: 9223372036854775807 + 1
+// expect-stop 50:2 integer overflow: -9223372036854775808 * 2
+// expect-stop 56:2 integer overflow: 9223372036854775807 + 1
+// expect-stop 62:2 integer overflow: -9223372036854775808 - 1
+
+int largest() { return 9223372036854775807; }
+
+int smallest() { return -9223372036854775808; }
+
+test "addition"
+{
+	int sum = largest() + 1;
+	assert sum == 0;
+}
+
+test "subtraction"
+{
+	assert smallest() - 1 == 0;
+}
+
+test "multiplication"
+{
+	assert 1 + largest() * 2 == 0;
+}
+
+test "the second of three operands"
+{
+	assert largest() - 1 + 1 + 2 == 0;
+}
+
+test "unary minus"
+{
+	assert -smallest() == 0;
+}
+
+test "compound assignment"
+{
+	mut int value = largest();
+	value += 1;
+}
+
+test "compound multiplication"
+{
+	mut int value = smallest();
+	value *= 2;
+}
+
+test "increment"
+{
+	mut int value = largest();
+	value++;
+}
+
+test "decrement"
+{
+	mut int value = smallest();
+	--value;
+}

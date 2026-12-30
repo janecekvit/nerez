@@ -1,8 +1,6 @@
-mod common;
-
-use common::{apply_edits, directives, programs};
+use crate::common::{directives, programs};
 use nerez::diagnostics::{Diagnostic, DiagnosticCode, render_text};
-use nerez::source::SourceSet;
+use nerez::source::{SourceFile, SourceSet};
 use nerez::{analyze, on_compiler_stack};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -16,6 +14,36 @@ fn count_by_code(diagnostics: &[Diagnostic]) -> BTreeMap<DiagnosticCode, usize> 
         *counts.entry(diagnostic.code).or_default() += 1;
     }
     counts
+}
+
+/// The program after all edits of the diagnostics.
+fn apply_edits<'edits>(
+    sources: &SourceSet,
+    diagnostics: impl Iterator<Item = &'edits Diagnostic>,
+) -> SourceSet {
+    let mut texts: Vec<String> = sources
+        .files()
+        .iter()
+        .map(|file| file.text().to_string())
+        .collect();
+    let mut edits: Vec<_> = diagnostics
+        .flat_map(|diagnostic| &diagnostic.edits)
+        .collect();
+    edits.sort_by_key(|edit| edit.range);
+    for pair in edits.windows(2) {
+        let is_apart =
+            pair[0].range.file != pair[1].range.file || pair[0].range.end <= pair[1].range.start;
+        assert!(is_apart, "{pair:?} overlap");
+    }
+    for edit in edits.iter().rev() {
+        texts[edit.range.file.0].replace_range(edit.range.start..edit.range.end, &edit.replacement);
+    }
+    let files = sources.files().iter().zip(texts);
+    SourceSet::from_files(
+        files
+            .map(|(file, text)| SourceFile::new(file.path(), text))
+            .collect(),
+    )
 }
 
 #[test]

@@ -1,0 +1,6 @@
+int doubled(int value) { return 2 * value; }
+
+test "a function from another file"
+{
+	assert tripled(2) == 6;
+}

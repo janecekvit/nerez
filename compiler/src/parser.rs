@@ -377,8 +377,8 @@ impl<'source> Parser<'source> {
         }
     }
 
-    /// Whether `type name(...) {` stands at the index.
-    fn starts_function(&self, index: usize) -> bool {
+    /// Whether `type name(` stands at the index.
+    fn starts_header(&self, index: usize) -> bool {
         let is_type = match self.kind_at(index) {
             TokenKind::Identifier | TokenKind::Void | TokenKind::Auto => true,
             TokenKind::ReservedWord => is_reserved_type(self.token_text(index)),
@@ -387,6 +387,11 @@ impl<'source> Parser<'source> {
         is_type
             && self.kind_at(index + 1) == TokenKind::Identifier
             && self.kind_at(index + 2) == TokenKind::LeftParenthesis
+    }
+
+    /// Whether `type name(...) {` stands at the index.
+    fn starts_function(&self, index: usize) -> bool {
+        self.starts_header(index)
             && self
                 .closing_parenthesis(index + 2, false)
                 .is_some_and(|closing| {

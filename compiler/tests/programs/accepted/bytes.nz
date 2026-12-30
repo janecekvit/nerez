@@ -1,0 +1,44 @@
+byte next(byte value)
+{
+	return byte(value + 1);
+}
+
+int widened(int value)
+{
+	return value;
+}
+
+test "a literal that fits is a byte"
+{
+	byte smallest = 0;
+	mut byte largest = 255;
+	assert smallest < largest;
+	assert next(41) == 42;
+	largest = 7;
+	assert largest == 7;
+}
+
+test "arithmetic on bytes gives an int"
+{
+	byte left = 200;
+	byte right = 100;
+	int sum = left + right;
+	assert sum == 300;
+	assert left * right == 20000;
+	assert right - left == -100;
+	assert -right == -100;
+	auto product = left * 1;
+	assert product + 100 == 300;
+}
+
+test "a byte becomes an int by itself"
+{
+	byte small = 9;
+	int copy = small;
+	mut int total = 1;
+	total += small;
+	total = small;
+	assert copy == total;
+	assert widened(small) == 9;
+	assert small == 9 && 9 == small;
+}

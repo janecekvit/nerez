@@ -236,11 +236,14 @@ struct BodyChecker<'checker, 'program> {
     skipped_names: &'checker HashSet<String>,
     result: ResultType,
     variables: Vec<VariableState>,
-    /// The visible variables, and the names that each open block has added to them.
+    /// The visible variables, and for each open block the names it has added, with the variable
+    /// that had the name before.
     visible: HashMap<String, usize>,
-    scopes: Vec<Vec<String>>,
+    scopes: Vec<Vec<(String, Option<usize>)>>,
     /// For each open loop, whether a `break` leaves it.
     loops: Vec<bool>,
+    /// A block ends with a value that nobody uses, most likely because `return` is missing.
+    lacks_return_word: bool,
     reported_names: HashMap<String, usize>,
 }
 
@@ -258,6 +261,7 @@ impl<'checker, 'program> BodyChecker<'checker, 'program> {
             visible: HashMap::new(),
             scopes: vec![Vec::new()],
             loops: Vec::new(),
+            lacks_return_word: false,
             reported_names: HashMap::new(),
         }
     }
@@ -268,6 +272,7 @@ impl<'checker, 'program> BodyChecker<'checker, 'program> {
         if let (ResultType::Value(value_type), Some(name)) = (self.result, name)
             && block.can_end
             && !body.may_have_skipped_return
+            && !self.lacks_return_word
         {
             let end = body.block.range.end;
             let closing_brace = SourceRange {
@@ -327,15 +332,14 @@ impl<'checker, 'program> BodyChecker<'checker, 'program> {
         if let Some(first) = self.visible.get(&name.text) {
             let first_range = self.variables[*first].name_range;
             self.program.report_name_already_used(name, first_range);
-            return VariableIndex(index);
-        }
-        if let Some(function) = self.program.function_indexes.get(name.text.as_str()) {
+        } else if let Some(function) = self.program.function_indexes.get(name.text.as_str()) {
             let first_range = self.program.signatures[*function].name_range;
             self.program.report_name_already_used(name, first_range);
         }
-        self.visible.insert(name.text.clone(), index);
+        // Also a refused name means the newer variable, because that is what the code behind it uses.
+        let previous = self.visible.insert(name.text.clone(), index);
         if let Some(scope) = self.scopes.last_mut() {
-            scope.push(name.text.clone());
+            scope.push((name.text.clone(), previous));
         }
         VariableIndex(index)
     }
@@ -345,8 +349,11 @@ impl<'checker, 'program> BodyChecker<'checker, 'program> {
     }
 
     fn close_scope(&mut self) {
-        for name in self.scopes.pop().unwrap_or_default() {
-            self.visible.remove(&name);
+        for (name, previous) in self.scopes.pop().unwrap_or_default().into_iter().rev() {
+            match previous {
+                Some(previous) => self.visible.insert(name, previous),
+                None => self.visible.remove(&name),
+            };
         }
     }
 

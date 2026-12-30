@@ -1,0 +1,13 @@
+// expect-error N0312 6:2
+// expect-error N0312 12:9
+
+int sum(int left, int right)
+{
+	left + right;
+}
+
+int larger(int left, int right)
+{
+	if (left > right) { return left; }
+	else { right; }
+}

@@ -1,0 +1,42 @@
+// expect-stop 14:9 division by zero: 7 / 0
+// expect-stop 19:9 division by zero: 7 % 0
+// expect-stop 24:9 integer overflow: -9223372036854775808 / -1
+// expect-stop 29:9 integer overflow: -9223372036854775808 % -1
+// expect-stop 35:2 division by zero: 1 / 0
+// expect-stop 41:2 division by zero: 1 % 0
+
+int zero() { return 0; }
+
+int smallest() { return -9223372036854775808; }
+
+test "division by zero"
+{
+	assert 7 / zero() == 0;
+}
+
+test "remainder by zero"
+{
+	assert 7 % zero() == 0;
+}
+
+test "the smallest int divided by -1"
+{
+	assert smallest() / -1 == 0;
+}
+
+test "the remainder of the smallest int by -1"
+{
+	assert smallest() % -1 == 0;
+}
+
+test "compound division"
+{
+	mut int value = 1;
+	value /= zero();
+}
+
+test "compound remainder"
+{
+	mut int value = 1;
+	value %= 0;
+}

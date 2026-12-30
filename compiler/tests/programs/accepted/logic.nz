@@ -1,0 +1,45 @@
+bool stops()
+{
+	return 1 / 0 == 1;
+}
+
+bool between(int value, int low, int high)
+{
+	return low <= value && value <= high;
+}
+
+test "logic evaluates only what it needs"
+{
+	assert !(false && stops());
+	assert true || stops();
+	assert (false || true) && !(true && false && stops());
+	bool stored = false && stops() || true;
+	assert stored;
+}
+
+test "and binds more than or"
+{
+	assert true || true && false;
+	assert !((true || true) && false);
+}
+
+test "comparisons"
+{
+	assert 1 < 2 && 2 <= 2 && 3 > 2 && 3 >= 3;
+	assert 1 != 2 && 1 == 1;
+	assert !(1 > 2) && !(2 < 1);
+	assert between(5, 1, 10) && !between(11, 1, 10);
+	assert (1 < 2) == (3 < 4);
+	assert (1 < 2) != false;
+	assert true == !false;
+	assert !!true;
+}
+
+test "a bool is a value"
+{
+	mut bool found = false;
+	found = found || between(1, 0, 2);
+	assert found;
+	found = !found;
+	assert found == false;
+}

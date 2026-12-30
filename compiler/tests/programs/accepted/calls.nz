@@ -1,0 +1,62 @@
+test "functions can be called before their definition"
+{
+	assert is_even(10);
+	assert is_odd(7);
+	assert factorial(20) == 2432902008176640000;
+	assert fibonacci(20) == 6765;
+	assert depth(9'999) == 9'999;
+}
+
+bool is_even(int value)
+{
+	if (value == 0) return true;
+	return is_odd(value - 1);
+}
+
+bool is_odd(int value)
+{
+	if (value == 0) return false;
+	return is_even(value - 1);
+}
+
+int factorial(int value)
+{
+	if (value <= 1) { return 1; }
+	return value * factorial(value - 1);
+}
+
+int fibonacci(int value)
+{
+	if (value < 2) { return value; }
+	return fibonacci(value - 1) + fibonacci(value - 2);
+}
+
+// The first call has the depth 1, so this uses all 10,000 calls.
+int depth(int rest)
+{
+	if (rest == 0) return 0;
+	return 1 + depth(rest - 1);
+}
+
+int combined(int first, byte second, float third, bool fourth)
+{
+	if (fourth) { return first + second + int(third); }
+	return first - second;
+}
+
+test "arguments keep their order"
+{
+	assert combined(1, 2, 3.5, true) == 6;
+	assert combined(1, 2, 3.5, false) == -1;
+	assert combined(combined(1, 2, 3.0, true), 4, float(5), 1 < 2) == 15;
+}
+
+int main()
+{
+	return 0;
+}
+
+test "main is a function like any other"
+{
+	assert main() == 0;
+}

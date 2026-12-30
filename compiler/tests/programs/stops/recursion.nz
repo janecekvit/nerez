@@ -1,0 +1,11 @@
+// expect-stop 5:9 more than 10000 nested calls
+
+int endless(int value)
+{
+	return endless(value) + 1;
+}
+
+test "recursion without an end"
+{
+	assert endless(1) == 0;
+}

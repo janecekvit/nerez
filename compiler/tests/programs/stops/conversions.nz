@@ -1,0 +1,55 @@
+// expect-stop 13:9 256 does not fit into `byte`
+// expect-stop 19:9 -1 does not fit into `byte`
+// expect-stop 24:9 9.223372036854776e18 does not fit into `int`
+// expect-stop 29:9 -1.0e19 does not fit into `int`
+// expect-stop 34:9 inf does not fit into `int`
+// expect-stop 39:9 NaN does not fit into `int`
+// expect-stop 44:9 256.0 does not fit into `byte`
+// expect-stop 49:9 -1.0 does not fit into `byte`
+// expect-stop 54:9 NaN does not fit into `byte`
+
+test "a large int to byte"
+{
+	assert byte(256) == 0;
+}
+
+test "a negative int to byte"
+{
+	int negative = -1;
+	assert byte(negative) == 0;
+}
+
+test "a large float to int"
+{
+	assert int(9223372036854775808.0) == 0;
+}
+
+test "a small float to int"
+{
+	assert int(-1.0e19) == 0;
+}
+
+test "infinity to int"
+{
+	assert int(1.0 / 0.0) == 0;
+}
+
+test "NaN to int"
+{
+	assert int(0.0 / 0.0) == 0;
+}
+
+test "a large float to byte"
+{
+	assert byte(256.0) == 0;
+}
+
+test "a negative float to byte"
+{
+	assert byte(-1.0) == 0;
+}
+
+test "NaN to byte"
+{
+	assert byte(0.0 / 0.0) == 0;
+}

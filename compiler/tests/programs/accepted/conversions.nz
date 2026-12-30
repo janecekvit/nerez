@@ -1,0 +1,34 @@
+test "int to and from byte"
+{
+	assert byte(255) == 255;
+	assert byte(0) == 0;
+	byte small = 17;
+	assert int(small) == 17;
+	assert int(5) == 5;
+	assert byte(small) == small;
+}
+
+test "int of a float cuts towards zero"
+{
+	assert int(2.9) == 2;
+	assert int(-2.9) == -2;
+	assert int(-0.5) == 0;
+	assert int(-9223372036854775808.0) == -9223372036854775808;
+	assert int(9223372036854774784.0) == 9223372036854774784;
+}
+
+test "byte of a float cuts towards zero"
+{
+	assert byte(255.9) == 255;
+	assert byte(-0.9) == 0;
+}
+
+test "float of a number"
+{
+	assert float(3) == 3.0;
+	assert float(byte(200)) == 200.0;
+	assert float(1.5) == 1.5;
+	assert float(-9223372036854775808) == -9223372036854775808.0;
+	assert float(7) / 2.0 == 3.5;
+	assert int(float(1) / 3.0 * 3.0) == 1;
+}

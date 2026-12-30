@@ -221,7 +221,8 @@ impl Parser<'_> {
                 TokenKind::LeftBrace => open += 1,
                 TokenKind::RightBrace if open > 0 => open -= 1,
                 TokenKind::RightBrace => return Some(index),
-                _ if open == 0 && self.starts_item(index) => return None,
+                TokenKind::Test if open == 0 => return None,
+                _ if open == 0 && self.starts_header(index) => return None,
                 _ => {}
             }
         }

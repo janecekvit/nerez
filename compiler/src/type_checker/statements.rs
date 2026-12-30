@@ -19,14 +19,18 @@ impl BodyChecker<'_, '_> {
         self.open_scope();
         let mut statements = Vec::new();
         let mut can_end = true;
-        for statement in &block.statements {
+        for (index, statement) in block.statements.iter().enumerate() {
             let (kind, can_continue) = self.check_statement(statement);
             can_end &= can_continue;
+            let is_last = index + 1 == block.statements.len();
+            let is_expression = matches!(statement.kind, syntax_tree::StatementKind::Expression(_));
+            self.lacks_return_word |= is_last && is_expression && kind.is_none();
             statements.extend(kind.map(|kind| Statement {
                 kind,
                 range: statement.range,
             }));
         }
+
         self.close_scope();
         CheckedBlock {
             statements,

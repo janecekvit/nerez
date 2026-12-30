@@ -2,6 +2,7 @@
 
 pub mod diagnostics;
 pub mod intermediate;
+pub mod interpreter;
 pub mod json;
 pub mod lexer;
 pub mod lowering;

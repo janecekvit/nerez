@@ -9,6 +9,12 @@ use crate::syntax_tree::{
 };
 use crate::values::ArithmeticOperator;
 
+struct ForHeader {
+    initializer: Option<Box<Statement>>,
+    condition: Option<Expression>,
+    step: Option<Box<Statement>>,
+}
+
 impl Parser<'_> {
     /// Reads a block from its `{`. Mistakes inside are reported and skipped.
     pub(super) fn parse_block(&mut self) -> Block {
@@ -69,7 +75,9 @@ impl Parser<'_> {
                 TokenKind::EndOfFile | TokenKind::RightBrace => break,
                 TokenKind::Semicolon => {
                     self.advance();
-                    break;
+                    if self.kind() != TokenKind::Else {
+                        break;
+                    }
                 }
                 TokenKind::LeftBrace => {
                     self.skip_braces();
@@ -178,37 +186,33 @@ impl Parser<'_> {
     fn parse_for(&mut self) -> Parsed<StatementKind> {
         self.advance();
         let opening = self.next;
-        self.expect(
-            TokenKind::LeftParenthesis,
-            "`(`",
-            "a loop is written as `for (start; condition; step)`",
-        )?;
+        let has_opening = self.accept(TokenKind::LeftParenthesis);
+        if !has_opening {
+            self.unexpected("`(`", "a loop is written as `for (start; condition; step)`");
+        }
         let header = match self.parse_for_header() {
             Ok(header) => header,
+            Err(Reported) if !has_opening => return Err(Reported),
             Err(Reported) => {
                 let invalid = self.skip_parentheses(opening, true)?;
                 self.may_have_skipped_return = true;
-                (None, Some(invalid), None)
+                ForHeader {
+                    initializer: None,
+                    condition: Some(invalid),
+                    step: None,
+                }
             }
         };
-        let (initializer, condition, step) = header;
         let body = self.parse_body()?;
         Ok(StatementKind::For {
-            initializer,
-            condition,
-            step,
+            initializer: header.initializer,
+            condition: header.condition,
+            step: header.step,
             body,
         })
     }
 
-    #[allow(clippy::type_complexity)]
-    fn parse_for_header(
-        &mut self,
-    ) -> Parsed<(
-        Option<Box<Statement>>,
-        Option<Expression>,
-        Option<Box<Statement>>,
-    )> {
+    fn parse_for_header(&mut self) -> Parsed<ForHeader> {
         const REASON: &str = "a loop is written as `for (start; condition; step)`";
         let start = self.range();
         let initializer = if self.kind() == TokenKind::Semicolon {
@@ -237,19 +241,51 @@ impl Parser<'_> {
             Some(Box::new(Statement { kind, range }))
         };
         self.expect(TokenKind::RightParenthesis, "`)`", REASON)?;
-        Ok((initializer, condition, step))
+        Ok(ForHeader {
+            initializer,
+            condition,
+            step,
+        })
     }
 
-    /// Reads a condition in parentheses. After a mistake inside them it goes on behind them.
+    /// Reads a condition in parentheses. After a mistake it goes on at the body.
     fn parse_condition(&mut self) -> Parsed<Expression> {
         const REASON: &str = "a condition stands in parentheses";
         let opening = self.next;
-        self.expect(TokenKind::LeftParenthesis, "`(`", REASON)?;
-        let condition = self.parse_expression().and_then(|condition| {
-            self.expect(TokenKind::RightParenthesis, "`)`", REASON)?;
-            Ok(condition)
-        });
-        condition.or_else(|Reported| self.skip_parentheses(opening, false))
+        if !self.accept(TokenKind::LeftParenthesis) {
+            return self.parse_bare_condition(REASON);
+        }
+        let condition = match self.parse_expression() {
+            Ok(condition) => condition,
+            Err(Reported) => return self.skip_parentheses(opening, false),
+        };
+        if !self.accept(TokenKind::RightParenthesis) {
+            self.unexpected("`)`", REASON);
+            if let Ok(invalid) = self.skip_parentheses(opening, false) {
+                return Ok(invalid);
+            }
+        }
+        Ok(condition)
+    }
+
+    /// Reads a condition that lacks its `(`.
+    fn parse_bare_condition(&mut self, reason: &str) -> Parsed<Expression> {
+        let start = SourceRange {
+            end: self.range().start,
+            ..self.range()
+        };
+        let diagnostic = self.diagnostics.len();
+        self.unexpected("`(`", reason);
+        let is_reported = self.diagnostics.len() > diagnostic;
+        let condition = self.parse_expression()?;
+        let has_closing = self.accept(TokenKind::RightParenthesis);
+        if is_reported {
+            self.add_edit(diagnostic, start, "(".to_string());
+            if !has_closing {
+                self.add_edit(diagnostic, condition.range.end_point(), ")".to_string());
+            }
+        }
+        Ok(condition)
     }
 
     fn skip_parentheses(&mut self, opening: usize, is_for: bool) -> Parsed<Expression> {
